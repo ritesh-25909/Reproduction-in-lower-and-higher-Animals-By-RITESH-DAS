@@ -1,0 +1,512 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Notes: Reproduction in Animals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #6b7280, #3b82f6, #9333ea, #ec4899);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            color: #333;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+        }
+        .particles::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="1" fill="rgba(255,255,255,0.3)"/></svg>') repeat;
+            animation: shimmer 20s linear infinite;
+            opacity: 0.3;
+        }
+        @keyframes shimmer {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100vh); }
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        }
+        h1, h2, h3 {
+            color: #7c3aed;
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            font-size: 22px;
+            margin-top: 25px;
+            border-bottom: 3px solid #a78bfa;
+            padding-bottom: 8px;
+        }
+        h3 {
+            font-size: 18px;
+            margin-top: 20px;
+            color: #6d28d9;
+        }
+        p {
+            font-size: 16px;
+            margin: 12px 0;
+            color: #222;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background: linear-gradient(90deg, #7c3aed, #a78bfa);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        tr:nth-child(odd) {
+            background: #ffffff;
+        }
+        tr:hover {
+            background: #f1f5f9;
+            transition: background 0.3s ease;
+        }
+        td {
+            color: #1f2937;
+        }
+        table tr:last-child td {
+            border-bottom: none;
+        }
+        table th:first-child,
+        table td:first-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+        table th:last-child,
+        table td:last-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+        .flow-diagram, .web-chart {
+            background: linear-gradient(45deg, #a5b4fc, #c4b5fd);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .flow-diagram p, .web-chart p {
+            margin: 8px 0;
+            font-size: 15px;
+            color: #1e3a8a;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 2px solid #a78bfa;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 50px;
+            color: rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            z-index: -1;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 2px solid #a78bfa;
+            font-size: 15px;
+            color: #444;
+        }
+        footer a {
+            color: #7c3aed;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+        footer a:hover {
+            color: #6d28d9;
+        }
+        footer img {
+            width: 28px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            h2 {
+                font-size: 20px;
+            }
+            h3 {
+                font-size: 16px;
+            }
+            p {
+                font-size: 14px;
+            }
+            table, th, td {
+                font-size: 13px;
+                padding: 10px;
+            }
+            .watermark {
+                font-size: 40px;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles"></div>
+    <div class="watermark">Ritesh_das_notes</div>
+    <div class="container">
+        <h1>Biology Notes: Reproduction in Animals</h1>
+
+        <h2>1. Introduction to Reproduction</h2>
+        <p>Reproduction is a vital biological process ensuring the continuity of species by forming new individuals from pre-existing ones. It enables species survival despite the limited lifespan of individuals.</p>
+        <p><strong>Types of Reproduction:</strong></p>
+        <ul>
+            <li><strong>Asexual:</strong> Involves a single parent, no gamete fusion, producing genetically identical offspring (clones).</li>
+            <li><strong>Sexual:</strong> Involves two parents, gamete formation, and fusion, leading to genetic variation.</li>
+        </ul>
+
+        <h2>2. Asexual Reproduction</h2>
+        <h3>2.1 Gemmule Formation</h3>
+        <p>Exclusive to sponges (e.g., Spongilla), gemmules are internal buds formed by archaeocytes (dormant cells) coated with a resistant layer secreted by amoebocytes. They survive unfavorable conditions and develop into new individuals when conditions improve.</p>
+        <img src="https://www.shaalaa.com/images/_4:a56c50e8aff041009bd7bf56b9e6deaf.png" alt="Gemmule Structure">
+        <table>
+            <tr><th>Component</th><th>Description</th></tr>
+            <tr><td>Micropyle</td><td>Opening for cell exit during hatching.</td></tr>
+            <tr><td>Inner/Outer Membrane</td><td>Protective layers around archaeocytes.</td></tr>
+            <tr><td>Monaxon Spicules</td><td>Structural support within gemmule.</td></tr>
+            <tr><td>Archaeocytes</td><td>Dormant cells capable of developing into a new sponge.</td></tr>
+        </table>
+
+        <h3>2.2 Budding</h3>
+        <p>Common in coelenterates (e.g., Hydra, corals) and colonial ascidians, budding involves a small outgrowth (bud) forming on the parent’s body, developing into a new individual, and detaching.</p>
+        <div class="flow-diagram">
+            <p>Bud Formation → Growth of Tentacles → Maturation → Detachment → Independent Hydra</p>
+        </div>
+        <img src="data:image/jpeg;base64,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" alt="Budding in Hydra">
+
+        <h3>2.3 Regeneration</h3>
+        <p>Regeneration is the ability to repair or regrow lost/damaged parts, distinct from reproduction. In Planaria, fragmentation can lead to asexual reproduction, forming two clones from one individual.</p>
+
+        <h2>3. Sexual Reproduction</h2>
+        <p>Involves gamete formation (via meiosis) and fusion (amphimixis). Animals exhibit two phases:</p>
+        <ul>
+            <li><strong>Juvenile Phase:</strong> Growth phase without sexual reproduction.</li>
+            <li><strong>Reproductive Maturity:</strong> Sex organs active, enabling reproduction.</li>
+        </ul>
+        <p><strong>Breeding Patterns:</strong></p>
+        <table>
+            <tr><th>Type</th><th>Examples</th></tr>
+            <tr><td>Seasonal Breeders</td><td>Goat, Sheep, Donkey</td></tr>
+            <tr><td>Continuous Breeders</td><td>Humans, Apes</td></tr>
+        </table>
+
+        <h2>4. Human Reproductive System</h2>
+        <h3>4.1 Male Reproductive System</h3>
+        <p>Comprises testes (primary sex organ), accessory ducts, glands, and external genitalia.</p>
+        <h4>Testes</h4>
+        <p>Oval, mesodermal organs in the scrotum, producing sperms and testosterone. Covered by tunica albuginea, vaginalis, and vasculosa, divided into 200-300 lobules with seminiferous tubules.</p>
+        <img src="https://lh3.googleusercontent.com/XqVGESX8YOXxDoQwNlaDLIPC5daTugYsnMxSdNgYYUUb_8aggWcOEEO_LKrdckjP3kZsS_C7rBhlDMV4cKJw866_-aJHZ4jfeJ5zmw" alt="L.S. of Testis">
+        <table>
+            <tr><th>Component</th><th>Function</th></tr>
+            <tr><td>Seminiferous Tubules</td><td>Site of spermatogenesis, lined by germinal epithelium and Sertoli cells.</td></tr>
+            <tr><td>Leydig Cells</td><td>Secrete testosterone.</td></tr>
+            <tr><td>Sertoli Cells</td><td>Nourish developing sperms.</td></tr>
+        </table>
+
+        <h4>Accessory Ducts</h4>
+        <p>Include rete testis, vasa efferentia, epididymis, vas deferens, ejaculatory duct, and urethra.</p>
+        <div class="flow-diagram">
+            <p>Seminiferous Tubules → Rete Testis → Vasa Efferentia → Epididymis → Vas Deferens → Ejaculatory Duct → Urethra</p>
+        </div>
+
+        <h4>Glands</h4>
+        <table>
+            <tr><th>Gland</th><th>Secretion</th><th>Function</th></tr>
+            <tr><td>Seminal Vesicles</td><td>Alkaline fluid (60% semen)</td><td>Provides energy (fructose), coagulates semen (fibrinogen), aids sperm movement (prostaglandins).</td></tr>
+            <tr><td>Prostate Gland</td><td>Milky, slightly acidic fluid (30% semen)</td><td>Protects sperms from vaginal acidity.</td></tr>
+            <tr><td>Cowper’s Gland</td><td>Alkaline, viscous fluid</td><td>Lubricates during copulation.</td></tr>
+        </table>
+
+        <h4>External Genitalia</h4>
+        <p><strong>Penis:</strong> Copulatory organ with erectile tissues (corpora cavernosa, corpus spongiosum). <strong>Scrotum:</strong> Pouch maintaining testes at 2-3°C below body temperature.</p>
+
+        <h3>4.2 Female Reproductive System</h3>
+        <p>Comprises ovaries, oviducts, uterus, vagina, external genitalia, vestibular glands, and mammary glands.</p>
+        <h4>Ovaries</h4>
+        <p>Primary sex organs producing ova and hormones (estrogen, progesterone, relaxin, activin, inhibin). Divided into medulla and cortex, covered by germinal epithelium.</p>
+        <img src="https://cdn1.byjus.com/wp-content/uploads/2022/08/ovum.png" alt="T.S. of Ovary">
+        <table>
+            <tr><th>Stage</th><th>Description</th></tr>
+            <tr><td>Primordial Follicle</td><td>Primary oocyte with flat follicular cells.</td></tr>
+            <tr><td>Primary Follicle</td><td>Multilayered follicular cells.</td></tr>
+            <tr><td>Secondary Follicle</td><td>Increased granulosa cells, estrogen production.</td></tr>
+            <tr><td>Graafian Follicle</td><td>Mature follicle with antrum, ready for ovulation.</td></tr>
+        </table>
+
+        <h4>Oviduct (Fallopian Tube)</h4>
+        <p>10-12 cm muscular ducts with infundibulum, ampulla (fertilization site), and isthmus.</p>
+
+        <h4>Uterus</h4>
+        <p>Hollow, muscular organ with fundus, body, and cervix. Layers: perimetrium, myometrium, endometrium.</p>
+
+        <h4>Vagina</h4>
+        <p>7-9 cm copulatory organ and birth canal, lined with stratified epithelium.</p>
+
+        <h4>External Genitalia (Vulva)</h4>
+        <p>Includes vestibule, labia minora, labia majora, clitoris, and mons pubis.</p>
+
+        <h4>Vestibular Glands</h4>
+        <p>Secrete lubricating fluid, homologous to Cowper’s glands.</p>
+
+        <h4>Mammary Glands</h4>
+        <p>Produce milk post-parturition, influenced by prolactin and estrogen/progesterone.</p>
+        <img src="https://cdn.britannica.com/53/118353-050-E9F64D57/mammary-gland.jpg" alt="Mammary Gland">
+
+        <h2>5. Menstrual Cycle</h2>
+        <p>Cyclic changes in the ovary and uterus, lasting ~28 days, controlled by gonadotropins and ovarian hormones.</p>
+        <table>
+            <tr><th>Phase</th><th>Days</th><th>Events</th><th>Hormones</th></tr>
+            <tr><td>Menstrual</td><td>1-5</td><td>Endometrium breakdown, blood discharge.</td><td>Low estrogen/progesterone, prostaglandins.</td></tr>
+            <tr><td>Proliferative</td><td>6-13</td><td>Follicle development, endometrium regeneration.</td><td>FSH, increasing estrogen.</td></tr>
+            <tr><td>Ovulatory</td><td>14</td><td>Graafian follicle rupture, ovum release.</td><td>LH surge.</td></tr>
+            <tr><td>Secretory</td><td>15-28</td><td>Corpus luteum forms, endometrium thickens.</td><td>Progesterone, estrogen, inhibin.</td></tr>
+        </table>
+        <div class="web-chart">
+            <p>GnRH → FSH/LH → Follicle Development → Estrogen/Progesterone → Uterine Changes</p>
+        </div>
+
+        <h2>6. Gametogenesis</h2>
+        <h3>6.1 Spermatogenesis</h3>
+        <p>Formation of sperms in testes, involving three phases:</p>
+        <div class="flow-diagram">
+            <p>Primordial Germ Cells → Mitosis (Spermatogonia) → Growth (Primary Spermatocytes) → Meiosis I (Secondary Spermatocytes) → Meiosis II (Spermatids) → Spermiogenesis (Spermatozoa)</p>
+        </div>
+        <img src="https://via.placeholder.com/300x150?text=Spermatogenesis" alt="Spermatogenesis">
+        <h4>Sperm Structure</h4>
+        <table>
+            <tr><th>Part</th><th>Description</th></tr>
+            <tr><td>Head</td><td>Contains nucleus and acrosome (enzymes for egg penetration).</td></tr>
+            <tr><td>Neck</td><td>Contains proximal and distal centrioles.</td></tr>
+            <tr><td>Middle Piece</td><td>Mitochondria for energy.</td></tr>
+            <tr><td>Tail</td><td>Axial filament for motility.</td></tr>
+        </table>
+
+        <h3>6.2 Oogenesis</h3>
+        <p>Formation of ovum in ovaries, involving three phases:</p>
+        <div class="flow-diagram">
+            <p>Primordial Germ Cells → Mitosis (Oogonia) → Growth (Primary Oocytes) → Meiosis I (Secondary Oocyte + 1st Polar Body) → Meiosis II (Ovum + 2nd Polar Body)</p>
+        </div>
+        <img src="https://cdn1.byjus.com/wp-content/uploads/2017/02/130.png" alt="Oogenesis">
+        <h4>Secondary Oocyte Structure</h4>
+        <table>
+            <tr><th>Component</th><th>Description</th></tr>
+            <tr><td>Germinal Vesicle</td><td>Large nucleus.</td></tr>
+            <tr><td>Vitelline Membrane</td><td>Inner egg membrane.</td></tr>
+            <tr><td>Zona Pellucida</td><td>Non-cellular glycoprotein layer.</td></tr>
+            <tr><td>Corona Radiata</td><td>Granulosa cells surrounding the egg.</td></tr>
+        </table>
+
+        <h2>7. Fertilization</h2>
+        <p>Fusion of male and female gametes in the ampulla of the fallopian tube, forming a diploid zygote.</p>
+        <div class="flow-diagram">
+            <p>Sperm Capacitation → Movement to Ampulla → Acrosome Reaction → Sperm Entry → Cortical Reaction → Pronuclei Fusion → Zygote Formation</p>
+        </div>
+        <img src="https://cdn.britannica.com/22/194822-050-336EB737/sperm-cell-changes-layers-contact-prominence-spermatozoa.jpg" alt="Fertilization">
+        <p><strong>Significance:</strong> Restores diploid number, provides centrioles, introduces genetic variation, determines sex.</p>
+
+        <h2>8. Embryonic Development</h2>
+        <h3>8.1 Cleavage</h3>
+        <p>Mitotic divisions of zygote into blastomeres, forming a morula (16-32 cells) by day 4.</p>
+        <h3>8.2 Blastulation</h3>
+        <p>Formation of a fluid-filled blastocyst with trophoblast and inner cell mass.</p>
+        <h3>8.3 Implantation</h3>
+        <p>Blastocyst embeds in the endometrium (days 7-10), forming syncytiotrophoblast and cytotrophoblast.</p>
+        <h3>8.4 Gastrulation</h3>
+        <p>Formation of three germ layers (ectoderm, mesoderm, endoderm) via cell differentiation and morphogenetic movements.</p>
+        <table>
+            <tr><th>Germ Layer</th><th>Derivatives</th></tr>
+            <tr><td>Ectoderm</td><td>Skin, nervous system, eyes, ears.</td></tr>
+            <tr><td>Mesoderm</td><td>Muscles, connective tissues, heart, kidneys.</td></tr>
+            <tr><td>Endoderm</td><td>Digestive tract, lungs, liver, pancreas.</td></tr>
+        </table>
+
+        <h2>9. Pregnancy</h2>
+        <p>Lasts ~280 days, divided into three trimesters:</p>
+        <table>
+            <tr><th>Trimester</th><th>Duration</th><th>Key Events</th></tr>
+            <tr><td>First</td><td>0-12 weeks</td><td>Organogenesis, embryo to fetus, morning sickness.</td></tr>
+            <tr><td>Second</td><td>13-26 weeks</td><td>Rapid fetal growth, brain development, visible pregnancy.</td></tr>
+            <tr><td>Third</td><td>27-parturition</td><td>Fetal maturation, weight gain, organ compression in mother.</td></tr>
+        </table>
+
+        <h2>10. Placenta</h2>
+        <p>A discoidal organ connecting fetal and maternal circulation, formed by chorionic villi (fetal) and uterine wall (maternal). Produces hCG, progesterone, estrogen.</p>
+        <img src="https://my.clevelandclinic.org/-/scassets/images/org/health/articles/22337-placenta" alt="Placenta">
+
+        <h2>11. Parturition</h2>
+        <p>Birth process involving uterine contractions, cervical dilation, and fetal expulsion.</p>
+        <div class="flow-diagram">
+            <p>Dilation Stage → Expulsion Stage → After Birth (Placenta Expulsion)</p>
+        </div>
+        <p><strong>Hormones:</strong> Oxytocin, ACTH, corticosteroids.</p>
+
+        <h2>12. Lactation</h2>
+        <p>Milk production by mammary glands, triggered by prolactin. Colostrum (first milk) is rich in antibodies.</p>
+
+        <h2>13. Reproductive Health</h2>
+        <p>WHO defines it as total well-being in physical, emotional, and social aspects of reproduction. India’s RCH programs aim to reduce infertility, infant, and maternal mortality rates.</p>
+        <p><strong>Goals:</strong></p>
+        <ul>
+            <li>Create awareness about reproduction.</li>
+            <li>Provide facilities for reproductive health.</li>
+            <li>Promote safe sexual practices and child immunization.</li>
+        </ul>
+
+        <h2>14. Birth Control</h2>
+        <table>
+            <tr><th>Method</th><th>Type</th><th>Description</th></tr>
+            <tr><td>Natural</td><td>Temporary</td><td>Safe period (avoid intercourse around ovulation).</td></tr>
+            <tr><td>Coitus Interruptus</td><td>Temporary</td><td>Withdrawal before ejaculation.</td></tr>
+            <tr><td>Lactational Amenorrhea</td><td>Temporary</td><td>No ovulation during intense breastfeeding.</td></tr>
+            <tr><td>Spermicides</td><td>Temporary</td><td>Chemicals immobilize/kill sperms.</td></tr>
+            <tr><td>Condoms/Diaphragms/IUDs</td><td>Temporary</td><td>Mechanical barriers prevent sperm-ovum meeting.</td></tr>
+            <tr><td>Oral Pills</td><td>Temporary</td><td>Inhibit ovulation, alter cervical mucus.</td></tr>
+            <tr><td>Implants</td><td>Temporary</td><td>Hormone-releasing rods prevent pregnancy for 3-4 years.</td></tr>
+            <tr><td>Vasectomy/Tubectomy</td><td>Permanent</td><td>Surgical blocking of gamete transport.</td></tr>
+        </table>
+
+        <h2>15. Medical Termination of Pregnancy (MTP)</h2>
+        <p>Voluntary termination before full term, legal under MTP Act 1971/2017. Performed within 12-20 weeks with medical consent. Amniocentesis detects fetal abnormalities but is misused for sex determination (illegal under PC-PNDT Act).</p>
+
+        <h2>16. Sexually Transmitted Diseases (STDs)</h2>
+        <table>
+            <tr><th>Disease</th><th>Causative Agent</th><th>Symptoms</th><th>Prevention</th></tr>
+            <tr><td>Syphilis</td><td>Treponema pallidum</td><td>Chancre, rashes, fever, hair loss.</td><td>Safe sex, condoms.</td></tr>
+            <tr><td>Gonorrhoea</td><td>Neisseria gonorrhoeae</td><td>Pus, pain, sterility, eye infections in newborns.</td><td>Safe sex, condoms.</td></tr>
+        </table>
+
+        <h2>17. Infertility and Assisted Reproductive Technologies (ART)</h2>
+        <p>Infertility: Inability to conceive after one year of unprotected intercourse. Causes include PCOS, low sperm count, hormonal imbalances.</p>
+        <table>
+            <tr><th>Technique</th><th>Description</th></tr>
+            <tr><td>IVF</td><td>Egg and sperm fertilized in lab, embryo transferred to uterus.</td></tr>
+            <tr><td>ZIFT</td><td>Zygote from IVF transferred to fallopian tube.</td></tr>
+            <tr><td>GIFT</td><td>Ovum and sperm injected into oviduct for fertilization.</td></tr>
+            <tr><td>ICSI</td><td>Single sperm injected into ovum cytoplasm.</td></tr>
+            <tr><td>AI/IUI</td><td>Sperms artificially introduced into cervix/uterus.</td></tr>
+            <tr><td>Surrogacy</td><td>Embryo implanted in surrogate mother.</td></tr>
+        </table>
+
+        <footer>
+            <p>Follow for more:</p>
+            <a href="https://www.instagram.com/scie.nceanimator?utm_source=ig_web_button_share_sheet&igsh=MTllNWU1bmtydTJ3MQ=="><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Instagram_logo_2022.svg" alt="Instagram"> Instagram</a>
+            <a href="https://whatsapp.com/channel/0029Vb5vGJp59PwYUO6GIn3G"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/1022px-WhatsApp.svg.png" alt="WhatsApp"> WhatsApp</a>
+            <a href="https://youtube.com/@meme__1004?si=IIrX5mtiv8hwpaTt"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/2560px-YouTube_full-color_icon_%282017%29.svg.png" alt="YouTube"> YouTube</a>
+        </footer>
+    </div>
+</body>
+</html>
